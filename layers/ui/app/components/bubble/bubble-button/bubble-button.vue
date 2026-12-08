@@ -10,7 +10,9 @@
         <slot />
       </button>
     </template>
-    <template #default><slot name="hint" /></template>
+    <template #default>
+      <slot name="hint" />
+    </template>
   </ui-tooltip>
 </template>
 
