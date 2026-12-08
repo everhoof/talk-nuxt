@@ -2,7 +2,7 @@
   <!-- begin .edited-message-preview-->
   <div class="edited-message-preview">
     <div class="edited-message-preview__icon">
-      <svg-icon name="edit" />
+      <icon-edit />
     </div>
     <div class="edited-message-preview__about">
       <div class="edited-message-preview__title">Изменить сообщение</div>
@@ -14,7 +14,7 @@
       aria-label="Отменить редактирование"
       @click="emit('cancel')"
     >
-      <svg-icon name="close" />
+      <icon-close />
     </button>
   </div>
   <!-- end .edited-message-preview-->

@@ -5,27 +5,34 @@
     </template>
     <template #default>
       <template v-if="actions.profile">
-        <b-context-menu-item icon="person" @click="openProfile">Профиль</b-context-menu-item>
+        <b-context-menu-item :icon="IconPerson" @click="openProfile">Профиль</b-context-menu-item>
       </template>
       <template v-if="actions.mention">
-        <b-context-menu-item icon="reply" @click="mention">Ответить</b-context-menu-item>
+        <b-context-menu-item :icon="IconReply" @click="mention">Ответить</b-context-menu-item>
       </template>
       <template v-if="actions.edit">
-        <b-context-menu-item icon="edit" @click="update">
+        <b-context-menu-item :icon="IconEdit" @click="update">
           {{ message.type === 6 ? t('poll.edit') : 'Изменить сообщение' }}
         </b-context-menu-item>
       </template>
       <template v-if="actions.remove">
-        <b-context-menu-item icon="delete" @click="remove">Удалить сообщение</b-context-menu-item>
+        <b-context-menu-item :icon="IconDelete" @click="remove">Удалить сообщение</b-context-menu-item>
       </template>
       <template v-if="actions.punish">
-        <b-context-menu-item icon="hammer" important @click="punish">{{ t('modals.punishment.mute') }}</b-context-menu-item>
+        <b-context-menu-item :icon="IconHammer" important @click="punish">{{ t('modals.punishment.mute') }}</b-context-menu-item>
       </template>
     </template>
   </b-context-menu>
 </template>
 
 <script setup lang="ts">
+import {
+  IconDelete,
+  IconEdit,
+  IconHammer,
+  IconPerson,
+  IconReply,
+} from '#components';
 import type {
   MessageCmProps,
   MessageCmSlots,

@@ -8,7 +8,7 @@
     class="donate-button"
     @click.prevent="onClick"
   >
-    <svg-icon name="giftcard" class="donate-button__icon" />
+    <icon-giftcard class="donate-button__icon" />
   </a>
   <!-- end .donate-button-->
 </template>

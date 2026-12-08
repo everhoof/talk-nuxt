@@ -3,7 +3,7 @@
   <b-message-cm :message="message">
     <div :class="classNames">
       <div class="message-donation__logo">
-        <svg-icon name="donationalerts" class="message-donation__logo-icon" />
+        <icon-donationalerts class="message-donation__logo-icon" />
       </div>
       <div class="message-donation__info">
         <div class="message-donation__top">

@@ -47,7 +47,7 @@
                   :href="discordOAuthLink"
                   class="login-modal__button login-modal__button_type_discord"
                 >
-                  <svg-icon name="discord" />
+                  <icon-discord />
                 </a>
               </template>
             </div>

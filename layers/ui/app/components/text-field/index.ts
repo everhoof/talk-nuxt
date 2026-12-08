@@ -1,3 +1,5 @@
+import type { Component } from 'vue';
+
 export interface TextFieldProps {
   id: string;
   type?: string;
@@ -6,7 +8,7 @@ export interface TextFieldProps {
   active?: boolean;
   disabled?: boolean;
   widthFull?: boolean;
-  icon?: string;
+  icon?: Component;
   margin?: boolean;
   name?: string;
   small?: boolean;

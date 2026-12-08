@@ -52,7 +52,7 @@
               · {{ t('chat.new_messages', { count: messagesStore.unreadCount }) }}
             </span>
           </template>
-          <svg-icon name="chevron_down" class="chat__jump-icon" aria-hidden="true" />
+          <icon-chevron-down class="chat__jump-icon" aria-hidden="true" />
         </button>
       </template>
       <template v-if="history.errors.latest">

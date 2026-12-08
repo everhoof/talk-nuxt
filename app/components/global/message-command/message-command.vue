@@ -14,7 +14,7 @@
           :aria-label="t('chat_commands.close_private_help')"
           @click="emit('close')"
         >
-          <svg-icon name="close" aria-hidden="true" />
+          <icon-close aria-hidden="true" />
         </button>
       </template>
     </div>

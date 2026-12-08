@@ -8,7 +8,9 @@
           :aria-label="label"
           :disabled="disabled"
         >
-          <slot name="icon"><svg-icon name="ellipsis" aria-hidden="true" /></slot>
+          <slot name="icon">
+            <icon-ellipsis aria-hidden="true" />
+          </slot>
         </ui-button>
       </dropdown-menu-trigger>
       <dropdown-menu-portal>

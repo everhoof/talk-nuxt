@@ -15,7 +15,7 @@
             :aria-label="t('poll.previous')"
             @click="switchPoll(-1)"
           >
-            <svg-icon name="chevron_left" aria-hidden="true" />
+            <icon-chevron-left aria-hidden="true" />
           </button>
           <span class="pinned-polls__counter">{{ selectedIndex + 1 }} / {{ polls.length }}</span>
           <button
@@ -24,7 +24,7 @@
             :aria-label="t('poll.next')"
             @click="switchPoll(1)"
           >
-            <svg-icon name="chevron_right" aria-hidden="true" />
+            <icon-chevron-right aria-hidden="true" />
           </button>
         </div>
       </template>

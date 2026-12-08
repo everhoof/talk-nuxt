@@ -8,7 +8,7 @@
   >
     <template v-if="isOwner && !loading">
       <label for="avatar-upload" class="avatar__upload">
-        <svg-icon class="avatar__upload-icon" name="upload" />
+        <icon-upload class="avatar__upload-icon" />
         <input
           id="avatar-upload"
           class="avatar__upload-input"

@@ -1,6 +1,6 @@
 <template>
   <button type="button" class="pinned-polls-summary">
-    <svg-icon name="poll" class="pinned-polls-summary__icon" aria-hidden="true" />
+    <icon-poll class="pinned-polls-summary__icon" aria-hidden="true" />
     <span class="pinned-polls-summary__text">
       <span class="pinned-polls-summary__label">{{ t('poll.pinned') }}</span>
       <span class="pinned-polls-summary__details" aria-live="polite">

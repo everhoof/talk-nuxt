@@ -20,7 +20,7 @@
                   Жирный
                 </template>
                 <template #default>
-                  <svg-icon name="bold" />
+                  <icon-bold />
                 </template>
               </ui-bubble-button>
             </template>
@@ -34,7 +34,7 @@
                   Курсив
                 </template>
                 <template #default>
-                  <svg-icon name="italic" />
+                  <icon-italic />
                 </template>
               </ui-bubble-button>
             </template>
@@ -48,7 +48,7 @@
                   Подчёркнутый
                 </template>
                 <template #default>
-                  <svg-icon name="underline" />
+                  <icon-underline />
                 </template>
               </ui-bubble-button>
             </template>
@@ -62,7 +62,7 @@
                   Перечёркнутый
                 </template>
                 <template #default>
-                  <svg-icon name="strikethrough" />
+                  <icon-strikethrough />
                 </template>
               </ui-bubble-button>
             </template>

@@ -30,11 +30,11 @@
         @keydown.enter.prevent="asideMobileOpened = !asideMobileOpened"
         @keydown.space.prevent="asideMobileOpened = !asideMobileOpened"
       >
-        <svg-icon name="menu" class="page__aside-icon" />
+        <icon-menu class="page__aside-icon" />
       </div>
       <div class="page__aside-footer">
         <button type="button" class="page__aside-menu" @click="setAsidePcOpened(!asidePcOpened)">
-          <svg-icon name="menu_open" />
+          <icon-menu-open />
         </button>
         <template v-if="authStore.loggedIn">
           <b-aside-footer />

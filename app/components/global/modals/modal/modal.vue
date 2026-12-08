@@ -15,7 +15,7 @@
             <template v-if="!noCloseButton">
               <dialog-close as-child>
                 <button type="button" :aria-label="closeLabel" class="modal__close">
-                  <svg-icon name="close" />
+                  <icon-close />
                 </button>
               </dialog-close>
             </template>

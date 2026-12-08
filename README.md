@@ -79,6 +79,10 @@ tags, explicit slot templates, and template wrappers for conditional branches.
 Component discovery includes only `.vue` files so contract modules are not registered
 as components. Framework app, page, and layout entry files retain Nuxt's conventions.
 
+Inline icon components live directly in `app/icons/` and use `IconBase` for the SVG element.
+Nuxt registers them with the `Icon` prefix, for example `<icon-chevron-down />`.
+Controls that take an icon prop receive the Vue component.
+
 Dynamic BEM classes use `useBMC()` and `flag()` from `@rhapsodic/bem-classnames-vue`.
 Repeated elements use `bmc()` factories defined during setup. Explicit modifier settings
 keep unrelated props out of class names and control which boolean states are emitted;

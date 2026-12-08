@@ -40,6 +40,14 @@ export default rhapsodic({
     'unicorn/prefer-top-level-await': 'off',
   },
 }, {
+  files: ['app/icons/**/*.vue'],
+  rules: {
+    // Keep SVG path data intact so artwork can be copied from its source.
+    'vue/max-len': ['error', {
+      code: 120, ignoreComments: true, ignorePattern: String.raw`^\s*(?:<path\b[^>]*\s)?d="`,
+    }],
+  },
+}, {
   files: ['tests/**/*.mjs'],
   rules: {
     // The fixtures are initialized and released by test lifecycle hooks.

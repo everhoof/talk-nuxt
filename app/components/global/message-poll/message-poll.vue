@@ -2,7 +2,12 @@
   <section class="message-poll" :aria-labelledby="`poll-question-${message.id}`" :aria-busy="busy">
     <div class="message-poll__header">
       <div class="message-poll__caption">
-        <svg-icon :name="captionIcon" class="message-poll__icon" aria-hidden="true" />
+        <template v-if="isClosed">
+          <icon-lock class="message-poll__icon" />
+        </template>
+        <template v-else>
+          <icon-poll class="message-poll__icon" />
+        </template>
         <span :title="finishTooltip" :role="captionRole">
           {{ t(captionKey) }}
         </span>
@@ -17,7 +22,7 @@
           <template #default="{ close }">
             <template v-if="canPreviewResults">
               <b-context-menu-item
-                :icon="previewResultsIcon"
+                :icon="previewingResults ? IconList : IconChart"
                 @click="runMenuAction(close, toggleResults, $event)"
               >
                 {{ t(previewResultsLabel) }}
@@ -25,7 +30,7 @@
             </template>
             <template v-if="canCancelVote">
               <b-context-menu-item
-                icon="undo"
+                :icon="IconUndo"
                 @click="runMenuAction(close, retractVote, $event)"
               >
                 {{ t('poll.cancel_vote') }}
@@ -33,20 +38,20 @@
             </template>
             <template v-if="canViewVoters">
               <b-context-menu-item
-                icon="users"
+                :icon="IconUsers"
                 @click="runMenuAction(close, openVoters, $event)"
               >
                 {{ t('poll.voters') }}
               </b-context-menu-item>
             </template>
             <template v-if="canManage">
-              <b-context-menu-item icon="edit" @click="runMenuAction(close, editPoll, $event)">
+              <b-context-menu-item :icon="IconEdit" @click="runMenuAction(close, editPoll, $event)">
                 {{ t('poll.edit') }}
               </b-context-menu-item>
             </template>
             <template v-if="canClose">
               <b-context-menu-item
-                icon="lock"
+                :icon="IconLock"
                 important
                 @click="runMenuAction(close, closePoll, $event)"
               >
@@ -127,6 +132,14 @@
 </template>
 
 <script setup lang="ts">
+import {
+  IconChart,
+  IconEdit,
+  IconList,
+  IconLock,
+  IconUndo,
+  IconUsers,
+} from '#components';
 import { pollText } from '~/tools/poll-formatting';
 import type { MessagePollProps } from './index';
 import {
@@ -302,13 +315,6 @@ const votersModalName = computed((): string => {
   return `poll-voters-${props.message.id}`;
 });
 
-const captionIcon = computed((): string => {
-  if (isClosed.value) {
-    return 'lock';
-  }
-  return 'poll';
-});
-
 const captionRole = computed((): string | undefined => {
   if (isClosed.value) {
     return 'status';
@@ -330,13 +336,6 @@ const captionKey = computed((): string => {
     return 'poll.closed';
   }
   return 'poll.title';
-});
-
-const previewResultsIcon = computed((): string => {
-  if (previewingResults.value) {
-    return 'list';
-  }
-  return 'chart';
 });
 
 const previewResultsLabel = computed((): string => {

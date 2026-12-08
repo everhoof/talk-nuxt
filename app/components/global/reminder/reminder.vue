@@ -16,7 +16,7 @@
       </template>
     </div>
     <button type="button" class="reminder__close-button" @click="close()">
-      <svg-icon name="close" class="reminder__icon" />
+      <icon-close class="reminder__icon" />
     </button>
   </div>
   <!-- end .reminder-->

@@ -7,7 +7,7 @@
           <slot />
         </span>
         <template v-if="icon">
-          <svg-icon class="context-menu__icon" :name="icon" />
+          <component :is="icon" class="context-menu__icon" />
         </template>
       </button>
     </context-menu-item>

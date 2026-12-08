@@ -1,13 +1,14 @@
 <template>
   <!-- begin .form-error-->
   <div :class="classNames">
-    <svg-icon class="form-error__icon" :name="icon" />
+    <component :is="icon" class="form-error__icon" />
     <p v-for="(error, i) of errors" :key="i" class="form-error__text">– {{ error }}</p>
   </div>
   <!-- end .form-error-->
 </template>
 
 <script setup lang="ts">
+import { IconErrorOutline } from '#components';
 import type { FormErrorProps } from './index';
 import {
   flag,
@@ -18,7 +19,7 @@ defineOptions({ name: 'BFormError' });
 
 const props = withDefaults(defineProps<FormErrorProps>(), {
   errors: () => [],
-  icon: 'error_outline',
+  icon: IconErrorOutline,
   widthFull: false,
   margin: false,
 });

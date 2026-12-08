@@ -9,7 +9,7 @@
       @keydown.enter.prevent="selectPicture"
       @keydown.space.prevent="selectPicture"
     >
-      <svg-icon name="image" class="attach-panel__icon" />
+      <icon-image class="attach-panel__icon" />
       <div class="attach-panel__text">Picture</div>
     </div>
     <div
@@ -20,7 +20,7 @@
       @keydown.enter.prevent="selectDocument"
       @keydown.space.prevent="selectDocument"
     >
-      <svg-icon name="description" class="attach-panel__icon" />
+      <icon-description class="attach-panel__icon" />
       <div class="attach-panel__text">Document</div>
     </div>
   </div>

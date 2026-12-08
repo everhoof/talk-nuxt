@@ -39,9 +39,8 @@
           @keydown.space.prevent="uiStore.toggleEmojiPanel()"
           aria-label="Эмодзи"
         />
-        <svg-icon
+        <icon-attach-file
           ref="attach"
-          name="attach_file"
           class="footer__attach-button"
           :class="attachActionClassNames"
           @click="choosePicture"
@@ -54,7 +53,7 @@
             :title="t('poll.create')"
             @click="$router.push({ name: 'modal_poll' })"
           >
-            <svg-icon name="poll" />
+            <icon-poll />
           </button>
         </template>
       </div>
@@ -81,7 +80,7 @@
           aria-label="Отправить сообщение"
           @click="send"
         >
-          <svg-icon name="paper_plane" />
+          <icon-paper-plane />
         </button>
       </div>
     </div>

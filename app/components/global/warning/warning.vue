@@ -5,7 +5,7 @@
       {{ t('warning') }}
     </div>
     <button type="button" class="warning__button" @click="onClose">
-      <svg-icon name="close" class="warning__button-icon" />
+      <icon-close class="warning__button-icon" />
     </button>
   </div>
   <!-- end .warning-->

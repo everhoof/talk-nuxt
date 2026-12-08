@@ -1,6 +1,8 @@
+import type { Component } from 'vue';
+
 export interface ContextMenuItemProps {
   important?: boolean;
-  icon?: string;
+  icon?: Component;
 }
 
 export interface ContextMenuItemEmits {

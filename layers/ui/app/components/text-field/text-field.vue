@@ -19,7 +19,7 @@
       @keypress="$emit('keypress', $event)"
     />
     <template v-if="icon">
-      <svg-icon class="text-field__icon" :name="icon" />
+      <component :is="icon" class="text-field__icon" />
     </template>
   </label>
   <!-- end .text-field-->

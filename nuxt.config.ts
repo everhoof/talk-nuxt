@@ -65,11 +65,13 @@ export default defineNuxtConfig({
     {
       path: '~/components/pages', prefix: 'P', pathPrefix: false, extensions: ['.vue'],
     },
+    {
+      path: '~/icons', prefix: 'Icon', pathPrefix: false, extensions: ['.vue'],
+    },
   ],
   hooks: {
     'components:extend'(components) {
       for (const component of components) {
-        if (component.filePath.endsWith('/svg-icon.vue')) component.pascalName = 'SvgIcon';
         if (component.filePath.endsWith('/mention-list/mention-list.vue')) component.pascalName = 'BMentionList';
       }
     },

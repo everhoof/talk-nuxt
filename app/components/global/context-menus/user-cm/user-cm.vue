@@ -4,15 +4,19 @@
       <slot />
     </template>
     <template #default>
-      <b-context-menu-item icon="person" @click="openProfile">Профиль</b-context-menu-item>
+      <b-context-menu-item :icon="IconPerson" @click="openProfile">Профиль</b-context-menu-item>
       <template v-if="auth.loggedIn && user.username">
-        <b-context-menu-item icon="reply" @click="mention">Упомянуть</b-context-menu-item>
+        <b-context-menu-item :icon="IconReply" @click="mention">Упомянуть</b-context-menu-item>
       </template>
     </template>
   </b-context-menu>
 </template>
 
 <script setup lang="ts">
+import {
+  IconPerson,
+  IconReply,
+} from '#components';
 import type {
   UserCmProps,
   UserCmSlots,

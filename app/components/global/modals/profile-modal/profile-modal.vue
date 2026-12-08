@@ -13,7 +13,7 @@
               <!-- eslint-disable vue/no-constant-condition -- Keep this existing feature disabled. -->
               <template v-if="false">
                 <button type="button" class="profile-modal__username-edit">
-                  <svg-icon name="edit" />
+                  <icon-edit />
                 </button>
               </template>
             </div>

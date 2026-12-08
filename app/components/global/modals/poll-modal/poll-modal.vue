@@ -70,7 +70,7 @@
                     :disabled="fieldsDisabled"
                     @click="removeOption(index)"
                   >
-                    <svg-icon name="close" aria-hidden="true" />
+                    <icon-close aria-hidden="true" />
                   </ui-button>
                 </template>
               </div>
@@ -82,7 +82,7 @@
                 :disabled="addOptionDisabled"
                 @click="addOption"
               >
-                <svg-icon name="plus" aria-hidden="true" />
+                <icon-plus aria-hidden="true" />
                 <span>{{ t('poll.add_option') }}</span>
               </b-poll-button>
             </div>
