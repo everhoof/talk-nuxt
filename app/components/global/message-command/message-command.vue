@@ -2,7 +2,14 @@
   <div class="message-command" :class="classNames">
     <div class="message-command__header">
       <div class="message-command__title">
-        <span class="message-command__symbol" aria-hidden="true">{{ kind === 'dice' ? '🎲' : '?' }}</span>
+        <span class="message-command__symbol" aria-hidden="true">
+          <template v-if="kind === 'dice'">
+            <icon-dice class="message-command__icon" />
+          </template>
+          <template v-else>
+            ?
+          </template>
+        </span>
         <span>
           {{ t(kind === 'private-help' ? 'chat_commands.private_help_title' : `chat_commands.${kind}`) }}
         </span>

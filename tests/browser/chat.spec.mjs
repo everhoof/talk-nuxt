@@ -1345,6 +1345,7 @@ test('shows server dice and public help results as authored messages with unread
   await editor.press('Enter');
   const dice = page.locator('[data-message-id="651"]');
   await expect(dice.locator('.message-command_type_dice')).toContainText('1d6: 4');
+  await expect(dice.locator('svg.message-command__icon')).toBeVisible();
   await expect(dice.locator('.message__author-name')).toContainText(owner.username);
   await expect(page.locator('.chat__message').filter({ hasText: '/dice d6' })).toHaveCount(0);
 
