@@ -1164,6 +1164,7 @@ test('guests can inspect profiles without receiving authenticated message action
   await context.clearCookies();
   await context.addCookies([{ name: 'politics_restricted_showed', value: '1', url: origin }]);
   await openChat(page);
+  await expect(page.locator('.users-list__link').first()).toHaveCSS('display', 'flex');
   await page.locator('[data-message-id="650"] .message').click({ button: 'right' });
   await expect(page.getByRole('menuitem', { name: 'Профиль', exact: true })).toBeVisible();
   await expect(page.getByRole('menuitem', { name: 'Ответить', exact: true })).toHaveCount(0);

@@ -33,13 +33,5 @@ defineOptions({ name: 'BUsersList' });
 defineProps<UsersListProps>();
 </script>
 
-<style>
-.users-list__link {
-  display: contents;
-  color: inherit;
-  text-decoration: none;
-}
-</style>
-
 <style lang="scss" src="./users-list.scss">
 </style>
