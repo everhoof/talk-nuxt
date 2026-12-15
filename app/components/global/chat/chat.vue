@@ -205,24 +205,42 @@ function schedulePrefetch() {
   prefetchFrame = requestAnimationFrame(() => {
     prefetchFrame = 0;
     if (navigating.value) return;
-    const viewport = scroll.value;
-    if (!viewport) return;
-    const distance = Math.max(viewport.clientHeight, 400);
-    if ((virtualizer.value.scrollOffset ?? 0) < distance && !history.errors.older) {
-      void history.load('older');
-    }
-    if (virtualizer.value.getDistanceFromEnd() < distance && !history.errors.newer) {
-      void history.load('newer');
+    for (const direction of directions) {
+      if (!history.errors[direction] && isNearHistoryEdge(direction)) {
+        void history.load(direction, () => isNearHistoryEdge(direction));
+      }
     }
   });
+}
+
+function isNearHistoryEdge(direction: FetchDirection): boolean {
+  const viewport = scroll.value;
+  if (!viewport) return false;
+  const distance = direction === 'older'
+    ? viewport.scrollTop
+    : viewport.scrollHeight - viewport.clientHeight - viewport.scrollTop;
+  return distance < Math.max(viewport.clientHeight, 400);
 }
 
 async function scrollToLatest(behavior: 'auto' | 'smooth') {
   if (navigating.value) return;
   highlightedMessageId.value = null;
-  if (messagesStore.hasNewerMessages && !(await history.loadLatest())) return;
-  await nextTick();
-  virtualizer.value.scrollToEnd({ behavior });
+  const reload = messagesStore.hasNewerMessages || history.loading.older;
+  navigating.value = reload;
+  try {
+    if (reload && !(await history.loadLatest())) return;
+    await nextTick();
+    const viewport = scroll.value;
+    if (!viewport) return;
+    if (reload && behavior === 'smooth') {
+      // Start the animation within the latest page, even if replacing the list
+      // already clamped the viewport to the bottom.
+      virtualizer.value.scrollToOffset(Math.max(0, viewport.scrollHeight - viewport.clientHeight * 2));
+    }
+    virtualizer.value.scrollToEnd({ behavior });
+  } finally {
+    navigating.value = false;
+  }
 }
 
 function forceScroll() {
@@ -280,6 +298,14 @@ watch(
   ([end, hasNewer]) => messagesStore.setAtLatest(end && !hasNewer),
   { immediate: true },
 );
+
+watch(rows, (current) => {
+  const cache = virtualizer.value.itemSizeCache;
+  const keys = new Set<string | number | bigint>(current.map(({ key }) => key));
+  for (const key of cache.keys()) {
+    if (!keys.has(key)) cache.delete(key);
+  }
+}, { flush: 'post' });
 
 function clearPrivateHelp() {
   privateHelp.value = '';

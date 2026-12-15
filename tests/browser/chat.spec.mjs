@@ -103,6 +103,7 @@ const appState = (page) =>
       bottom: scroll.scrollHeight - scroll.clientHeight - scroll.scrollTop,
       rendered: scroll.querySelectorAll('.chat__message').length,
       latest: store.messages[0]?.id,
+      oldest: store.messages.at(-1)?.id,
       unread: store.unreadCount,
     };
   });
@@ -548,22 +549,42 @@ test('opens and closes a shared voter modal from a poll action', async ({ page }
   await expect(poll.getByRole('button', { name: 'Действия с опросом', exact: true })).toBeFocused();
 });
 
-test('virtualizes dynamic rows and anchors older pages without trimming loaded history', async ({ page }) => {
+test('anchors dynamic rows while evicting and refetching opposite history pages', async ({ page }) => {
   await openChat(page);
   await expect.poll(async () => (await appState(page)).bottom).toBeLessThan(2);
   expect((await appState(page)).rendered).toBeLessThan(80);
   await expect(page.getByRole('heading', { name: 'Variable height poll' })).toBeAttached();
-  for (const count of [200, 300, 400]) {
+  for (const oldest of [451, 351, 251, 151, 51]) {
     await page.locator('.chat').evaluate((el) => {
       el.scrollTop = 600;
     });
     await page.waitForTimeout(40);
     const anchor = await readAnchor(page);
-    await expect.poll(async () => (await appState(page)).count).toBe(count);
+    await expect.poll(async () => (await appState(page)).oldest).toBe(oldest);
     await expect.poll(async () => Math.abs((await anchorY(page, anchor.id)) - anchor.y)).toBeLessThan(3);
     expect((await appState(page)).rendered).toBeLessThan(80);
-    expect((await appState(page)).latest).toBe(650);
+    expect((await appState(page)).count).toBe(Math.min(651 - oldest, 500));
   }
+  expect((await appState(page)).latest).toBe(550);
+  expect((await appState(page)).newer).toBe(true);
+
+  await page.locator('.chat').evaluate((el) => {
+    el.scrollTop = el.scrollHeight - el.clientHeight - 600;
+  });
+  await page.waitForTimeout(40);
+  const anchor = await readAnchor(page);
+  await expect.poll(async () => (await appState(page)).latest).toBe(650);
+  await expect.poll(async () => Math.abs((await anchorY(page, anchor.id)) - anchor.y)).toBeLessThan(3);
+  expect(await appState(page)).toMatchObject({ count: 500, oldest: 151, older: true });
+
+  await page.locator('.chat').evaluate((el) => {
+    el.scrollTop = el.scrollHeight;
+  });
+  await expect.poll(async () => (await appState(page)).newer).toBe(false);
+  messages.push(makeMessage(651));
+  await expect.poll(async () => (await appState(page)).latest).toBe(651);
+  await expect.poll(async () => (await appState(page)).bottom).toBeLessThan(2);
+  expect(await appState(page)).toMatchObject({ count: 500, oldest: 152 });
 });
 
 test('follows live messages only at the bottom and counts new messages while reading', async ({ page }) => {
@@ -724,11 +745,11 @@ test('shows a retry after a failed history page and stops requesting exhausted h
   expect(requests.filter((r) => r.reverse && r.lastId).length).toBe(failedCount);
   await retry.click();
   await expect.poll(async () => (await appState(page)).count).toBe(200);
-  for (const count of [300, 400, 500, 600, 650]) {
+  for (const oldest of [351, 251, 151, 51, 1]) {
     await page.locator('.chat').evaluate((el) => {
       el.scrollTop = 600;
     });
-    await expect.poll(async () => (await appState(page)).count).toBe(count);
+    await expect.poll(async () => (await appState(page)).oldest).toBe(oldest);
   }
   expect((await appState(page)).older).toBe(false);
   const completed = requests.filter((r) => r.reverse && r.lastId).length;
@@ -751,12 +772,32 @@ test('jumping from dated history includes the latest message and discards an in-
   await expect(chevron).toHaveCSS('stroke-width', '2px');
   await expect(chevron).toHaveCSS('stroke', await jump.evaluate((button) => getComputedStyle(button).color));
   await expect.poll(() => requests.some((r) => !r.poll && r.lastId === 350 && !r.reverse)).toBe(true);
+  await expect.poll(async () => (await appState(page)).bottom).toBeLessThan(2);
+  const historyRequests = requests.filter((request) => !request.poll).length;
+  const chat = page.locator('.chat');
+  await chat.evaluate((viewport) => {
+    const deadline = performance.now() + 3000;
+    function sample() {
+      const remaining = viewport.scrollHeight - viewport.clientHeight - viewport.scrollTop;
+      if (remaining > 100 && remaining < viewport.clientHeight - 100) {
+        viewport.dataset.scrolledToLatest = 'true';
+      } else if (performance.now() < deadline) {
+        requestAnimationFrame(sample);
+      }
+    }
+    requestAnimationFrame(sample);
+  });
   await jump.click();
   await expect.poll(async () => (await appState(page)).latest).toBe(650);
   await expect.poll(async () => (await appState(page)).bottom).toBeLessThan(2);
   await page.waitForTimeout(700);
   expect((await appState(page)).count).toBe(100);
   expect((await appState(page)).newer).toBe(false);
+  await expect(chat).toHaveAttribute('data-scrolled-to-latest', 'true');
+  const afterJump = requests.filter((request) => !request.poll).slice(historyRequests);
+  expect(afterJump).toHaveLength(1);
+  expect(afterJump[0]).toMatchObject({ count: 100, reverse: true });
+  expect(afterJump[0].lastId).toBeUndefined();
 });
 
 for (const reducedMotion of ['no-preference', 'reduce']) {

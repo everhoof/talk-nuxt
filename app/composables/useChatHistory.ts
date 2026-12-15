@@ -10,8 +10,7 @@ import {
   MessageState,
 } from '~/types/message';
 import type { FetchDirection } from '~/stores/messages';
-
-const PAGE_SIZE = 100;
+import { MESSAGE_PAGE_SIZE } from '~/stores/messages';
 
 export function useChatHistory() {
   const session = useSessionScope();
@@ -23,30 +22,35 @@ export function useChatHistory() {
   const navigating = ref(false);
   let generation = 0;
 
-  async function load(direction: FetchDirection): Promise<void> {
-    const hasMore = direction === 'older' ? store.hasOlderMessages : store.hasNewerMessages;
-    if (!hasMore || loading[direction] || loadingLatest.value || navigating.value) return;
-    // The API paginates by ID, independently of display dates and optimistic IDs.
-    const current = store.rawMessages.filter((message) => message.state === MessageState.DELIVERED);
-    const cursor = current.reduce<Message | undefined>((edge, message) => {
+  function getCursor(direction: FetchDirection): Message | undefined {
+    return store.rawMessages.reduce<Message | undefined>((edge, message) => {
+      if (message.state !== MessageState.DELIVERED) return edge;
       if (!edge) return message;
       return (direction === 'older' ? message.id < edge.id : message.id > edge.id) ? message : edge;
     }, undefined);
+  }
+
+  async function load(direction: FetchDirection, shouldApply?: () => boolean): Promise<void> {
+    const hasMore = direction === 'older' ? store.hasOlderMessages : store.hasNewerMessages;
+    if (!hasMore || loading.older || loading.newer || loadingLatest.value || navigating.value) return;
+    // The API paginates by ID, independently of display dates and optimistic IDs.
+    const cursor = getCursor(direction);
     if (!cursor) return;
     const version = generation;
     const auth = session.capture();
-    const variables = { count: PAGE_SIZE, reverse: direction === 'older', lastId: cursor.id };
+    const variables = { count: MESSAGE_PAGE_SIZE, reverse: direction === 'older', lastId: cursor.id };
     loading[direction] = true;
     errors[direction] = false;
     try {
       const messages = await store.fetchMessages(variables);
       if (version !== generation || !session.isCurrent(auth)) return;
+      if (getCursor(direction)?.id !== cursor.id || shouldApply?.() === false) return;
       if (!messages) {
         errors[direction] = true;
         return;
       }
       store.pushMessages({ variables, messages });
-      store.setPagination({ direction, value: messages.length >= PAGE_SIZE });
+      store.setPagination({ direction, value: messages.length >= MESSAGE_PAGE_SIZE });
       await nextTick();
     } finally {
       if (version === generation) loading[direction] = false;
@@ -62,14 +66,14 @@ export function useChatHistory() {
     loadingLatest.value = true;
     try {
       // No lastId: include the newest delivered message as well as its history.
-      const messages = await store.fetchMessages({ count: PAGE_SIZE, reverse: true });
+      const messages = await store.fetchMessages({ count: MESSAGE_PAGE_SIZE, reverse: true });
       if (version !== generation || !session.isCurrent(auth)) return false;
       if (!messages) {
         errors.latest = true;
         return false;
       }
       store.replaceMessages(messages.map((message) => new Message(message)));
-      store.setPagination({ direction: 'older', value: messages.length >= PAGE_SIZE });
+      store.setPagination({ direction: 'older', value: messages.length >= MESSAGE_PAGE_SIZE });
       store.setPagination({ direction: 'newer', value: false });
       return true;
     } finally {
