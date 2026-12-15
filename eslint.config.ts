@@ -13,7 +13,7 @@ export default rhapsodic({
   },
   javascript: { overrides: { 'no-empty': ['error', { allowEmptyCatch: true }] } },
   typescript: {
-    parserOptions: { projectService: { allowDefaultProject: ['playwright.config.ts', '*.js'] } },
+    parserOptions: { projectService: { allowDefaultProject: ['playwright.config.ts', 'vitest.config.ts', '*.js'] } },
     overrides: {
       // Existing forms deliberately fall back for empty strings as well as missing values.
       'ts/prefer-nullish-coalescing': 'off',
@@ -48,7 +48,7 @@ export default rhapsodic({
     }],
   },
 }, {
-  files: ['tests/**/*.mjs'],
+  files: ['tests/**/*.ts'],
   rules: {
     // The fixtures are initialized and released by test lifecycle hooks.
     'unicorn/no-top-level-assignment-in-function': 'off',

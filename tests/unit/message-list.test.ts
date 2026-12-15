@@ -1,8 +1,8 @@
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
-import { mergeMessages } from '../app/tools/message-list.ts';
+import { test } from 'vitest';
+import { mergeMessages } from '../../app/tools/message-list.ts';
 
-const message = (id, randomId = null, content = `Message ${id}`) => ({ id, randomId, content });
+const message = (id: number, randomId: string | null = null, content = `Message ${id}`) => ({ id, randomId, content });
 
 test('overlapping history pages replace existing messages without duplicating them', () => {
   const current = [message(3), message(2)];
@@ -89,11 +89,11 @@ test('server acknowledgement wins over a pending copy with a fast client clock',
 test('normal incoming messages inspect history a linear number of times', () => {
   let idReads = 0;
   const history = Array.from({ length: 2000 }, (_, index) => ({
+    ...message(index, `client-${index}`),
     get id() {
       idReads++;
       return index;
     },
-    randomId: `client-${index}`,
   }));
   const merged = mergeMessages(history, [message(2000)]);
   assert.equal(merged.length, 2001);

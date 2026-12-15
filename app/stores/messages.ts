@@ -42,6 +42,9 @@ export interface MentionEvent {
   username: string;
 }
 export type FetchDirection = 'older' | 'newer';
+export const MESSAGE_PAGE_SIZE = 100;
+const MAX_HISTORY_MESSAGES = MESSAGE_PAGE_SIZE * 5;
+
 export const useMessagesStore = defineStore('messages', () => {
   const authStore = useAuthStore();
   const events = useChatEvents();
@@ -57,6 +60,22 @@ export const useMessagesStore = defineStore('messages', () => {
       // Pending messages are prepended in send order, regardless of the client clock.
       return a.state === MessageState.SENT ? 0 : b.createdAtMillis - a.createdAtMillis;
     }));
+
+  function setMessageWindow(messages: Message[], keep: FetchDirection) {
+    const deliveredIds = messages.filter(({ state }) => state === MessageState.DELIVERED)
+      .map(({ id }) => id);
+    if (deliveredIds.length <= MAX_HISTORY_MESSAGES) {
+      storeState.rawMessages = messages;
+      return;
+    }
+
+    // Trim by the server's pagination order. Pending messages keep their own place.
+    const ids = deliveredIds.toSorted((a, b) => a - b);
+    const cutoff = ids[keep === 'older' ? MAX_HISTORY_MESSAGES - 1 : ids.length - MAX_HISTORY_MESSAGES];
+    storeState.rawMessages = messages.filter(({ id, state }) =>
+      state === MessageState.SENT || (keep === 'older' ? id <= cutoff : id >= cutoff));
+    setPagination({ direction: keep === 'older' ? 'newer' : 'older', value: true });
+  }
 
   function replaceMessages(payload: Message[]) {
     const ids = new Set(payload.map(({ id }) => id));
@@ -86,18 +105,26 @@ export const useMessagesStore = defineStore('messages', () => {
   }
 
   function prependMessages(payload: Message[]) {
-    storeState.rawMessages = mergeMessages(storeState.rawMessages, payload, 'start');
+    setMessageWindow(mergeMessages(storeState.rawMessages, payload, 'start'), 'newer');
     reconcilePolls(payload);
   }
 
   function appendMessages(payload: Message[]) {
-    storeState.rawMessages = mergeMessages(storeState.rawMessages, payload, 'end');
+    setMessageWindow(mergeMessages(storeState.rawMessages, payload, 'end'), 'older');
     reconcilePolls(payload);
   }
 
   function reconcilePolls(payload: Message[]) {
     const incoming = payload.filter(({ type }) => type === MessageType.POLL);
-    if (!incoming.length) return;
+    if (incoming.length) updateKnownPolls(incoming);
+    if (!knownPolls.size) return;
+    const retainedIds = new Set([...storeState.rawMessages, ...storeState.activePolls].map(({ id }) => id));
+    for (const id of knownPolls.keys()) {
+      if (!retainedIds.has(id)) knownPolls.delete(id);
+    }
+  }
+
+  function updateKnownPolls(incoming: Message[]) {
     const visiblePolls = [...storeState.rawMessages, ...storeState.activePolls]
       .filter(({ type }) => type === MessageType.POLL);
     const current = mergeMessages(Array.from(knownPolls, ([, message]) => message), visiblePolls);
@@ -112,10 +139,24 @@ export const useMessagesStore = defineStore('messages', () => {
   function receiveMessages(payload: Message[]) {
     const ids = new Set(storeState.rawMessages.map(({ id }) => id));
     const randomIds = new Set(storeState.rawMessages.map(({ randomId }) => randomId).filter(Boolean));
-    const visible = storeState.hasNewerMessages
-      ? payload.filter((message) => ids.has(message.id) || !!(message.randomId && randomIds.has(message.randomId)))
-      : payload;
-    storeState.rawMessages = mergeMessages(storeState.rawMessages, visible);
+    const deliveredIds = storeState.rawMessages.filter(({ state }) => state === MessageState.DELIVERED)
+      .map(({ id }) => id);
+    const oldest = Math.min(...deliveredIds);
+    const newest = Math.max(...deliveredIds);
+    const visible = payload.filter(({ id, randomId }) => {
+      if (ids.has(id)) return true;
+      if (randomId && randomIds.has(randomId)) {
+        if (!storeState.hasNewerMessages || id <= newest) return true;
+        // An acknowledgement past a gap must not advance the history cursor.
+        removePendingMessage(randomId);
+        return false;
+      }
+      return !storeState.hasNewerMessages && (oldest === Infinity || id >= oldest);
+    });
+    setMessageWindow(
+      mergeMessages(storeState.rawMessages, visible),
+      storeState.atLatest ? 'newer' : 'older',
+    );
     reconcilePolls(payload);
   }
 

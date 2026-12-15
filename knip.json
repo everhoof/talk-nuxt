@@ -4,8 +4,8 @@
     "layers/*/app/components/**/*.vue",
     "layers/*/app/components/**/index.ts",
     "layers/*/app/assets/scss/**/*.scss",
-    "tests/**/*.test.mjs",
-    "tests/browser/**/*.mjs",
+    "tests/**/*.test.ts",
+    "tests/browser/**/*.spec.ts",
     "scripts/*.cjs",
     "ecosystem.config.cjs",
     "app/components/**/*.vue",
@@ -17,7 +17,7 @@
     "*.{js,cjs,mjs,ts,cts,mts}",
     "{app,layers}/**/*.{scss,sass,js,ts,vue}",
     "scripts/*.cjs",
-    "tests/**/*.mjs"
+    "tests/**/*.ts"
   ],
   "ignoreDependencies": [
     "postcss-html",

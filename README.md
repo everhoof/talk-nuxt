@@ -42,18 +42,26 @@ Only the default icon has an ICO fallback. Generated files stay in `public` and 
 `public/favicons/version.json` with a content-based version to invalidate cached icons when
 their design changes.
 
-#### Before commit and push run:
+## Tests
+
+| Command | Coverage |
+| --- | --- |
+| `pnpm test:unit` | Vitest tests for message merging, draft recovery, and active dependency patches. Runs without a build. |
+| `pnpm test:integration` | Vitest HTTP tests for SSR and session behavior. Nuxt Test Utils starts the production build. |
+| `pnpm test:browser` | Playwright tests for interactions such as scrolling, editing, uploads, and keyboard navigation. |
+| `pnpm test` | Runs the unit and integration suites together. |
+| `pnpm typecheck` | Checks the application and test TypeScript. |
+
+Build once before running the integration or browser suites. Both use a local mock GraphQL API defined in `tests/support/`.
+
 ```bash
-$ pnpm format
-$ pnpm lint
-$ pnpm typecheck
-# production SSR regression checks (build first)
-$ pnpm build
-$ pnpm test
-# chat scrolling regression checks against a local mock API
-$ pnpm exec playwright install chromium # first run only
-$ pnpm test:browser
+pnpm build
+pnpm test
+pnpm exec playwright install chromium # First run only
+pnpm test:browser
 ```
+
+Run `pnpm format`, `pnpm lint`, and `pnpm typecheck` before pushing.
 
 #### To download the current api schema and generate types run:
 ```bash
