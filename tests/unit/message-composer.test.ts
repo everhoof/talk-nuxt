@@ -1,18 +1,22 @@
 import assert from 'node:assert/strict';
-import { test } from 'node:test';
-import { createMessageComposer } from '../app/tools/message-composer.ts';
+import { test } from 'vitest';
+import {
+  createMessageComposer,
+  type ComposerSubmission,
+  type ComposerTransport,
+} from '../../app/tools/message-composer.ts';
 
-const draft = (text) => ({ text, html: `<p>${text}</p>` });
+const draft = (text: string) => ({ text, html: `<p>${text}</p>` });
 const deferred = () => {
-  const { promise, resolve, reject } = Promise.withResolvers();
+  const { promise, resolve, reject } = Promise.withResolvers<void>();
   return { promise, resolve, reject };
 };
-const composer = (submit) => createMessageComposer({
-  submit, newId: () => 'stable-client-id', errorMessage: (error) => error.message,
+const composer = (submit: ComposerTransport['submit']) => createMessageComposer({
+  submit, newId: () => 'stable-client-id', errorMessage: (error) => (error instanceof Error ? error.message : String(error)),
 });
 
 test('failed sends retain their draft and pictures and retry the same client ID', async () => {
-  const sent = [];
+  const sent: ComposerSubmission[] = [];
   const state = composer(async (submission) => {
     sent.push(submission);
     if (sent.length === 1) throw new Error('Offline');
@@ -50,7 +54,7 @@ test('rejected edits retain the attempted text and cancellation restores the ori
   state.startEdit({ id: 9, content: '<p>Original</p>' }, 'Original');
   state.updateDraft(draft('Edited'));
   assert.equal(await state.send(), false);
-  assert.equal(state.editing.value.id, 9);
+  assert.equal(state.editing.value?.id, 9);
   assert.deepEqual(state.draft.value, draft('Edited'));
   state.cancelEdit();
   assert.deepEqual(state.draft.value, draft('Unsent draft'));
