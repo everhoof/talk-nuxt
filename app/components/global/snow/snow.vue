@@ -42,6 +42,7 @@ function createSnowflakes(): void {
 
 function destroySnowflakes(): void {
   snowflakes.value.forEach((snowflake) => {
+    gsap.killTweensOf(snowflake);
     snowflake.remove();
   });
   snowflakes.value = [];
