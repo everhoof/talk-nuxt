@@ -17,6 +17,35 @@ test('persists settings through Nuxt cookies after a reload', async ({ context, 
   await expect(page.locator('html')).toHaveClass(/page_theme_light/);
 });
 
+test('enables snow by default and persists the snow preference', async ({ context, page }) => {
+  const snow = page.locator('#settings_snow');
+  const toggle = page.locator('label[for="settings_snow"]');
+  const snowflakes = page.locator('.snow__snowflake');
+
+  await openChat(page, '/settings?style=obs');
+  await expect(snowflakes).toHaveCount(0);
+
+  await openChat(page, '/settings');
+  await expect(snow).toBeChecked();
+  await expect(snowflakes.first()).toBeAttached();
+
+  await toggle.click();
+  await expect(snow).not.toBeChecked();
+  await expect(snowflakes).toHaveCount(0);
+  const preference = async () => (await context.cookies()).find(({ name }) => name === 'settings_snow');
+  await expect.poll(async () => (await preference())?.value).toBe('false');
+  expect((await preference())?.expires).toBeGreaterThan(Date.now() / 1000);
+
+  await page.reload();
+  await expect(snow).not.toBeChecked();
+  await expect(snowflakes).toHaveCount(0);
+
+  await toggle.click();
+  await expect(snow).toBeChecked();
+  await expect(snowflakes.first()).toBeAttached();
+  await expect.poll(async () => (await preference())?.value).toBe('true');
+});
+
 test('hydrates consistently when the server language differs from navigator.language', async ({ browser, baseURL }) => {
   const context = await browser.newContext({
     baseURL,

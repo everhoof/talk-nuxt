@@ -10,7 +10,7 @@ const state = () => ({
   isPlay: false as boolean,
   theme: 'dark' as string,
   compact: true as boolean,
-  snow: false as boolean,
+  snow: true as boolean,
   nightmareNight: false as boolean,
   messageSound: 'none' as string,
   warning: true as boolean,
@@ -36,13 +36,13 @@ export const useSettingsStore = defineStore('settings', () => {
     }
     const theme = themeCookie.value;
     const compact = compactCookie.value;
-    // const snow = snowCookie.value;
+    const snow = snowCookie.value;
     const nightmareNight = nightmareNightCookie.value;
     const messageSound = messageSoundCookie.value;
     const warning = warningCookie.value;
     if (theme) setTheme(theme);
     if (compact !== null && compact !== undefined) setCompact(compact);
-    // if (snow !== null && snow !== undefined) dispatch('setSnow', snow);
+    if (typeof snow === 'boolean') (storeState.snow = snow);
     if (nightmareNight !== null && nightmareNight !== undefined) {
       (storeState.nightmareNight = nightmareNight === true || nightmareNight === 'true');
     }

@@ -14,16 +14,13 @@
         <ui-switch id="settings_nightmare_night" :checked="nightmareNight" @update:checked="setNightmareNight">
           {{ t('modals.settings.nightmare_night') }}
         </ui-switch>
-        <!-- eslint-disable vue/no-constant-condition -- Keep this existing feature disabled. -->
-        <template v-if="false">
-          <ui-switch
-            id="settings_snow"
-            :checked="snow"
-            @update:checked="setSnow"
-          >
-            {{ t('modals.settings.snow') }}
-          </ui-switch>
-        </template>
+        <ui-switch
+          id="settings_snow"
+          :checked="snow"
+          @update:checked="setSnow"
+        >
+          {{ t('modals.settings.snow') }}
+        </ui-switch>
         <div class="settings-modal__row">
           <span class="settings-modal__label">{{ t('modals.settings.message_sound') }}:</span>
           <ui-select
