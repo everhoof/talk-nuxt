@@ -104,6 +104,10 @@ export const setWindowState = (page: Page, isVisible: boolean, isFocused = isVis
   page.evaluate(
     ({ visible, focused }) => {
       Object.defineProperties(document, {
+        hidden: {
+          configurable: true,
+          get: () => !visible,
+        },
         visibilityState: {
           configurable: true,
           get: () => (visible ? 'visible' : 'hidden'),

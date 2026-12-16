@@ -72,7 +72,6 @@
     "event-target-shim": "^5.0.1",
     "focus-visible": "^5.2.1",
     "graphql": "^16.11.0",
-    "gsap": "^3.12.4",
     "intersection-observer": "^0.12.2",
     "keyboardevent-key-polyfill": "^1.1.0",
     "luxon": "^3.5.0",

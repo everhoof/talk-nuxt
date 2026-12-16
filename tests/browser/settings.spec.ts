@@ -20,30 +20,43 @@ test('persists settings through Nuxt cookies after a reload', async ({ context, 
 test('enables snow by default and persists the snow preference', async ({ context, page }) => {
   const snow = page.locator('#settings_snow');
   const toggle = page.locator('label[for="settings_snow"]');
-  const snowflakes = page.locator('.snow__snowflake');
+  const overlay = page.locator('.page__snow');
+  const renderer = overlay.locator('canvas');
 
   await openChat(page, '/settings?style=obs');
-  await expect(snowflakes).toHaveCount(0);
+  await expect(overlay).toHaveCount(0);
 
+  const firstWorkerReady = page.waitForEvent('worker');
   await openChat(page, '/settings');
+  const firstWorker = await firstWorkerReady;
   await expect(snow).toBeChecked();
-  await expect(snowflakes.first()).toBeAttached();
+  await expect(renderer).toBeVisible();
 
+  const firstWorkerClosed = new Promise<void>((resolve) => firstWorker.once('close', () => resolve()));
   await toggle.click();
+  await firstWorkerClosed;
   await expect(snow).not.toBeChecked();
-  await expect(snowflakes).toHaveCount(0);
+  await expect(overlay).toHaveCount(0);
   const preference = async () => (await context.cookies()).find(({ name }) => name === 'settings_snow');
   await expect.poll(async () => (await preference())?.value).toBe('false');
   expect((await preference())?.expires).toBeGreaterThan(Date.now() / 1000);
 
   await page.reload();
   await expect(snow).not.toBeChecked();
-  await expect(snowflakes).toHaveCount(0);
+  await expect(overlay).toHaveCount(0);
 
+  const secondWorkerReady = page.waitForEvent('worker');
   await toggle.click();
+  const secondWorker = await secondWorkerReady;
   await expect(snow).toBeChecked();
-  await expect(snowflakes.first()).toBeAttached();
+  await expect(renderer).toBeVisible();
   await expect.poll(async () => (await preference())?.value).toBe('true');
+
+  const secondWorkerClosed = new Promise<void>((resolve) => secondWorker.once('close', () => resolve()));
+  await toggle.click();
+  await secondWorkerClosed;
+  await expect(overlay).toHaveCount(0);
+  expect(page.workers().filter((worker) => worker.url().includes('snow.worker'))).toHaveLength(0);
 });
 
 test('hydrates consistently when the server language differs from navigator.language', async ({ browser, baseURL }) => {

@@ -10,7 +10,7 @@ import {
   type Scenario,
 } from './mock-api';
 
-export async function startTestApp(getScenario: () => Scenario) {
+export async function startTestApp(getScenario: () => Scenario, env: Record<string, string> = {}) {
   const output = new URL('../../.output/', import.meta.url);
   try {
     await access(new URL('server/index.mjs', output));
@@ -24,6 +24,7 @@ export async function startTestApp(getScenario: () => Scenario) {
     build: false,
     nuxtConfig: { nitro: { output: { dir: fileURLToPath(output) } } },
     env: {
+      ...env,
       NODE_ENV: 'production',
       NITRO_PORT: '',
       NITRO_HOST: '127.0.0.1',

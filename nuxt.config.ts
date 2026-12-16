@@ -115,6 +115,7 @@ export default defineNuxtConfig({
       graphqlHttpEndpoint: '',
       graphqlWsEndpoint: '',
       discordOAuthLink: '',
+      snowEnabled: 'auto',
     },
   },
 });

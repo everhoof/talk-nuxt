@@ -30,12 +30,14 @@ function chatScenario() {
 }
 
 interface WorkerApp { origin: string; setScenario: (scenario: Scenario) => void }
+type SnowMode = 'auto' | 'true' | 'false';
 
-export const test = base.extend<{ api: Scenario }, { testApp: WorkerApp }>({
-  // eslint-disable-next-line no-empty-pattern -- Playwright requires destructured fixture dependencies.
-  testApp: [async ({}, use) => {
+export const test = base.extend<{ api: Scenario }, { testApp: WorkerApp; snowMode: SnowMode }>({
+  snowMode: ['true', { scope: 'worker', option: true }],
+
+  testApp: [async ({ snowMode }, use) => {
     let scenario = createScenario([]);
-    const app = await startTestApp(() => scenario);
+    const app = await startTestApp(() => scenario, { NUXT_PUBLIC_SNOW_ENABLED: snowMode });
     try {
       await use({
         origin: app.origin,

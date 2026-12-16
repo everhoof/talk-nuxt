@@ -95,7 +95,8 @@ const pageClassNames = useBMC(() => ({
   nightmareNight: flag('theme', 'nightmare-night'),
   compact: flag('style', 'compact'),
 });
-const isSnowEnabled = computed(() => settingsStore.snow && route.query.style !== 'obs');
+const isSnowEnabled = computed(() =>
+  settingsStore.isSnowAvailable && settingsStore.snow && route.query.style !== 'obs');
 const messageSoundAudio = computed(() => {
   if (import.meta.server || settingsStore.messageSound === 'none') return;
   const audio = new Audio(`/message-sounds/${settingsStore.messageSound}.ogg`);

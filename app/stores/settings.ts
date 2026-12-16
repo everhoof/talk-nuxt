@@ -5,6 +5,11 @@ import {
 } from 'vue';
 import { DateTime } from 'luxon';
 
+const snowSeason = {
+  startsOn: { month: 12, day: 1 },
+  endsBefore: { month: 3, day: 1 },
+};
+
 const state = () => ({
   isOBS: false as boolean,
   isPlay: false as boolean,
@@ -26,6 +31,9 @@ export const useSettingsStore = defineStore('settings', () => {
   const warningCookie = useCookie<boolean | string>('settings_warning', { path: '/', sameSite: 'lax', maxAge: 21_600 });
   const route = useRoute();
   const storeState = reactive(state());
+  const { snowEnabled } = useRuntimeConfig().public;
+  const isSnowAvailable = useAnnualEventAvailability(snowSeason, snowEnabled);
+
   function initialize() {
     const isOBS = route.query.style === 'obs';
     (storeState.isOBS = isOBS);
@@ -95,6 +103,7 @@ export const useSettingsStore = defineStore('settings', () => {
   }
   return {
     ...toRefs(storeState),
+    isSnowAvailable,
     initialize,
     detectTimeZone,
     setTheme,

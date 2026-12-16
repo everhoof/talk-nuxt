@@ -14,13 +14,15 @@
         <ui-switch id="settings_nightmare_night" :checked="nightmareNight" @update:checked="setNightmareNight">
           {{ t('modals.settings.nightmare_night') }}
         </ui-switch>
-        <ui-switch
-          id="settings_snow"
-          :checked="snow"
-          @update:checked="setSnow"
-        >
-          {{ t('modals.settings.snow') }}
-        </ui-switch>
+        <template v-if="settingsStore.isSnowAvailable">
+          <ui-switch
+            id="settings_snow"
+            :checked="snow"
+            @update:checked="setSnow"
+          >
+            {{ t('modals.settings.snow') }}
+          </ui-switch>
+        </template>
         <div class="settings-modal__row">
           <span class="settings-modal__label">{{ t('modals.settings.message_sound') }}:</span>
           <ui-select

@@ -43,6 +43,7 @@ async function maskModernBrowserApis(page: Page) {
     Reflect.deleteProperty(Node.prototype, 'getRootNode');
     Reflect.deleteProperty(Element.prototype, 'getAttributeNames');
     Reflect.deleteProperty(Element.prototype, 'append');
+    Reflect.deleteProperty(HTMLCanvasElement.prototype, 'transferControlToOffscreen');
     Reflect.deleteProperty(Node.prototype, 'isConnected');
     Reflect.deleteProperty(KeyboardEvent.prototype, 'key');
     Object.defineProperties(globalThis, {
@@ -70,6 +71,7 @@ test('boots legacy production chunks with missing browser APIs', async ({ contex
   await maskModernBrowserApis(page);
   await continueAsGuest(context);
   await openChat(page, '/login');
+  await expect(page.locator('canvas.snow[data-renderer="main"]')).toBeVisible();
   await fillSignInForm(page);
   await page.locator('.login-modal__button').click();
   await expect(page.locator('.login-modal')).toHaveCount(0);
