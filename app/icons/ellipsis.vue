@@ -1,0 +1,13 @@
+<template>
+  <icon-base view-box="0 0 448 512">
+    <!--! Font Awesome Free 7.0.0 by @fontawesome - https://fontawesome.com License - https://fontawesome.com/license/free (Icons: CC BY 4.0, Fonts: SIL OFL 1.1, Code: MIT License) Copyright 2025 Fonticons, Inc. -->
+    <path fill="currentColor" d="M0 256a56 56 0 1 1 112 0 56 56 0 1 1 -112 0zm168 0a56 56 0 1 1 112 0 56 56 0 1 1 -112 0zm224-56a56 56 0 1 1 0 112 56 56 0 1 1 0-112z" />
+  </icon-base>
+</template>
+
+<script setup lang="ts">
+import IconBase from '../components/icon-base/icon-base.vue';
+</script>
+
+<style>
+</style>
