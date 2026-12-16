@@ -9,7 +9,7 @@
     @dragenter.prevent
     @dragover.prevent
   >
-    <template v-if="isSnowEnabled">
+    <template v-if="settingsStore.isSnowEnabled">
       <div class="page__snow">
         <b-snow />
       </div>
@@ -87,7 +87,7 @@ const asideClassNames = useBMC(() => ({ mobileOpen: asideMobileOpened.value, pcO
 const pageClassNames = useBMC(() => ({
   theme: settingsStore.isOBS ? 'dark' : settingsStore.theme,
   obs: settingsStore.isOBS,
-  nightmareNight: !settingsStore.isOBS && settingsStore.nightmareNight,
+  nightmareNight: settingsStore.isNightmareNightEnabled,
   compact: !settingsStore.isOBS && settingsStore.compact,
 }), 'page', {
   theme: true,
@@ -95,8 +95,6 @@ const pageClassNames = useBMC(() => ({
   nightmareNight: flag('theme', 'nightmare-night'),
   compact: flag('style', 'compact'),
 });
-const isSnowEnabled = computed(() =>
-  settingsStore.isSnowAvailable && settingsStore.snow && route.query.style !== 'obs');
 const messageSoundAudio = computed(() => {
   if (import.meta.server || settingsStore.messageSound === 'none') return;
   const audio = new Audio(`/message-sounds/${settingsStore.messageSound}.ogg`);

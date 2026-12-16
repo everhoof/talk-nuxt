@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia';
 import {
+  computed,
   reactive,
   toRefs,
 } from 'vue';
@@ -10,13 +11,18 @@ const snowSeason = {
   endsBefore: { month: 3, day: 1 },
 };
 
+const nightmareNightSeason = {
+  startsOn: { month: 10, day: 17 },
+  endsBefore: { month: 11, day: 1 },
+};
+
 const state = () => ({
   isOBS: false as boolean,
   isPlay: false as boolean,
   theme: 'dark' as string,
   compact: true as boolean,
   snow: true as boolean,
-  nightmareNight: false as boolean,
+  nightmareNight: true as boolean,
   messageSound: 'none' as string,
   warning: true as boolean,
   timeZone: 'Europe/Moscow' as string,
@@ -31,8 +37,13 @@ export const useSettingsStore = defineStore('settings', () => {
   const warningCookie = useCookie<boolean | string>('settings_warning', { path: '/', sameSite: 'lax', maxAge: 21_600 });
   const route = useRoute();
   const storeState = reactive(state());
-  const { snowEnabled } = useRuntimeConfig().public;
+  const { nightmareNightEnabled, snowEnabled } = useRuntimeConfig().public;
   const isSnowAvailable = useAnnualEventAvailability(snowSeason, snowEnabled);
+  const isNightmareNightAvailable = useAnnualEventAvailability(nightmareNightSeason, nightmareNightEnabled);
+  const allowsDecorations = computed(() => route.query.style !== 'obs');
+  const isSnowEnabled = computed(() => isSnowAvailable.value && storeState.snow && allowsDecorations.value);
+  const isNightmareNightEnabled = computed(() =>
+    isNightmareNightAvailable.value && storeState.nightmareNight && allowsDecorations.value);
 
   function initialize() {
     const isOBS = route.query.style === 'obs';
@@ -104,6 +115,9 @@ export const useSettingsStore = defineStore('settings', () => {
   return {
     ...toRefs(storeState),
     isSnowAvailable,
+    isSnowEnabled,
+    isNightmareNightAvailable,
+    isNightmareNightEnabled,
     initialize,
     detectTimeZone,
     setTheme,

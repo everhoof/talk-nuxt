@@ -2,7 +2,7 @@
   <!-- begin .messages-separator-->
   <div class="messages-separator">
     <span class="messages-separator__date">
-      <template v-if="settingsStore.nightmareNight && !settingsStore.isOBS">
+      <template v-if="settingsStore.isNightmareNightEnabled">
         <img
           class="messages-separator__pumpkin"
           src="/nightmare-night/pumpkin.svg"

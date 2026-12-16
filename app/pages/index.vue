@@ -22,7 +22,7 @@
       <b-pinned-polls />
     </template>
     <div class="page__conversation">
-      <template v-if="settingsStore.nightmareNight && !settingsStore.isOBS">
+      <template v-if="settingsStore.isNightmareNightEnabled">
         <b-nightmare-night />
       </template>
       <b-chat />

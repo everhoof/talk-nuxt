@@ -199,11 +199,12 @@ earlier files. Runtime configuration uses `NUXT_PUBLIC_API_HTTP_ENDPOINT`,
 `NUXT_PUBLIC_DISCORD_O_AUTH_LINK`. Set `NITRO_PORT` to override the server port.
 `pnpm start` loads `.env` using Node's native `--env-file-if-exists` option.
 
-Snow is available from December 1 through the end of February in UTC. The chat
-updates automatically, including tabs left open at the cutoff. The season
-preserves each user's saved Snow preference. Set `NUXT_PUBLIC_SNOW_ENABLED` to
-`true` for year-round availability, `false` to turn it off for everyone, or
-`auto` to restore the calendar. Restart the server after changing the override.
+Snow is available from December 1 through the end of February UTC. Nightmare
+Night is available from October 17 through October 31 UTC. Open chats update
+automatically and preserve each user's saved preferences. Set `NUXT_PUBLIC_SNOW_ENABLED` or
+`NUXT_PUBLIC_NIGHTMARE_NIGHT_ENABLED` to `true` for year-round availability,
+`false` to disable the decoration for everyone, or `auto` to follow the calendar.
+Restart the server after changing an override.
 Other event styles can use `useAnnualEventAvailability()` with a start date and
 an exclusive end date. Both dates repeat each year in UTC.
 

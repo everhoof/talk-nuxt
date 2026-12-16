@@ -11,9 +11,15 @@
         <ui-switch id="settings_compact" :checked="compact" @update:checked="setCompact">
           {{ t('modals.settings.compact_view') }}
         </ui-switch>
-        <ui-switch id="settings_nightmare_night" :checked="nightmareNight" @update:checked="setNightmareNight">
-          {{ t('modals.settings.nightmare_night') }}
-        </ui-switch>
+        <template v-if="settingsStore.isNightmareNightAvailable">
+          <ui-switch
+            id="settings_nightmare_night"
+            :checked="nightmareNight"
+            @update:checked="setNightmareNight"
+          >
+            {{ t('modals.settings.nightmare_night') }}
+          </ui-switch>
+        </template>
         <template v-if="settingsStore.isSnowAvailable">
           <ui-switch
             id="settings_snow"
